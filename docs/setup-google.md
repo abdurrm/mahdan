@@ -39,9 +39,17 @@ Tanpa secret ini APK tetap terbentuk dan bisa merekam, tetapi tidak bisa terhubu
 
 ## 4. Halaman tautan
 
-Tautan yang dikirim lewat WhatsApp mengarah ke `docs/buka/`. Aktifkan **Settings > Pages**, sumber branch `main` folder `/docs`. Pada akun GitHub gratis, Pages hanya tersedia untuk repo publik.
+Tautan yang dikirim lewat WhatsApp mengarah ke `https://mahdan.belajarkitab.my.id/buka/`, yaitu folder `docs/buka/` di GitHub Pages (branch `main`, folder `/docs`).
 
-Bila alamatnya berbeda dari `https://abdurrm.github.io/mahdan/buka/`, ubah `LINK_BASE` di `app/build.gradle.kts`.
+DNS-nya satu catatan di Cloudflare, zona `belajarkitab.my.id`:
+
+| Type | Name | Target | Proxy status |
+|---|---|---|---|
+| `CNAME` | `mahdan` | `abdurrm.github.io` | DNS only (awan abu-abu) |
+
+Biarkan *DNS only* supaya GitHub bisa menerbitkan sertifikat HTTPS. Setelah sertifikatnya terbit, centang **Enforce HTTPS** di **Settings > Pages**.
+
+Bila domainnya diganti, ubah `docs/CNAME`, `LINK_BASE` di `app/build.gradle.kts`, dan alamat di Settings > Pages. Tautan yang sudah terkirim ikut mati bila domain lama dilepas.
 
 ## 5. Uji dengan dua HP
 

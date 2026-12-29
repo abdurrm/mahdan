@@ -24,7 +24,7 @@ android {
         versionName = "0.1.0"
 
         // Halaman statis di docs/buka yang mengalihkan tautan ke aplikasi.
-        buildConfigField("String", "LINK_BASE", "\"https://abdurrm.github.io/mahdan/buka/\"")
+        buildConfigField("String", "LINK_BASE", "\"https://mahdan.belajarkitab.my.id/buka/\"")
     }
 
     signingConfigs {
