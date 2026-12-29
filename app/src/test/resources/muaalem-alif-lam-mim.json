@@ -1,0 +1,192 @@
+{
+  "start": {
+    "sura_idx": 2,
+    "aya_idx": 1,
+    "uthmani_word_idx": 0,
+    "uthmani_char_idx": 0,
+    "phonemes_idx": 0
+  },
+  "end": {
+    "sura_idx": 2,
+    "aya_idx": 1,
+    "uthmani_word_idx": 0,
+    "uthmani_char_idx": 5,
+    "phonemes_idx": 25
+  },
+  "predicted_phonemes": "ءَلِفلَااممِۦۦم",
+  "reference_phonemes": "ءَلِفلَااااااممممِۦۦۦۦۦۦم",
+  "uthmani_text": "الٓمٓ",
+  "errors": [
+    {
+      "uthmani_pos": [
+        1,
+        2
+      ],
+      "ph_pos": [
+        7,
+        13
+      ],
+      "error_type": "tajweed",
+      "speech_error_type": "replace",
+      "expected_ph": "اااااا",
+      "preditected_ph": "اا",
+      "expected_len": 6,
+      "predicted_len": 2,
+      "expected_tashkeel": null,
+      "predicted_tashkeel": null,
+      "ref_tajweed_rules": [
+        {
+          "name": {
+            "ar": "المد اللازم",
+            "en": "Lazem Madd"
+          },
+          "description": {
+            "ar": "",
+            "en": ""
+          },
+          "rule_type": 2,
+          "correctness": "count",
+          "ph_pivot": [
+            7,
+            13
+          ],
+          "ph_deps": [
+            [
+              13,
+              17
+            ]
+          ],
+          "tag": "",
+          "uth_pivot": [
+            1,
+            2
+          ],
+          "uth_deps": [
+            [
+              2,
+              4
+            ]
+          ],
+          "golden_len": 6
+        }
+      ],
+      "inserted_tajweed_rules": [],
+      "replaced_tajweed_rules": [],
+      "missing_tajweed_rules": []
+    },
+    {
+      "uthmani_pos": [
+        3,
+        4
+      ],
+      "ph_pos": [
+        13,
+        18
+      ],
+      "error_type": "tajweed",
+      "speech_error_type": "replace",
+      "expected_ph": "ممممِ",
+      "preditected_ph": "ممِ",
+      "expected_len": 2,
+      "predicted_len": 1.0,
+      "expected_tashkeel": null,
+      "predicted_tashkeel": null,
+      "ref_tajweed_rules": [
+        {
+          "name": {
+            "ar": "إدغام الميم الساكنة",
+            "en": "Idgham for Sakin Meem"
+          },
+          "description": {
+            "ar": "",
+            "en": ""
+          },
+          "rule_type": 18,
+          "correctness": "count",
+          "ph_pivot": [
+            13,
+            17
+          ],
+          "ph_deps": [
+            [
+              13,
+              13
+            ]
+          ],
+          "tag": "",
+          "uth_pivot": [
+            2,
+            4
+          ],
+          "uth_deps": [
+            [
+              1,
+              2
+            ]
+          ],
+          "golden_len": 2
+        }
+      ],
+      "inserted_tajweed_rules": [],
+      "replaced_tajweed_rules": [],
+      "missing_tajweed_rules": []
+    },
+    {
+      "uthmani_pos": [
+        3,
+        4
+      ],
+      "ph_pos": [
+        18,
+        24
+      ],
+      "error_type": "tajweed",
+      "speech_error_type": "replace",
+      "expected_ph": "ۦۦۦۦۦۦ",
+      "preditected_ph": "ۦۦ",
+      "expected_len": 6,
+      "predicted_len": 2,
+      "expected_tashkeel": null,
+      "predicted_tashkeel": null,
+      "ref_tajweed_rules": [
+        {
+          "name": {
+            "ar": "المد اللازم",
+            "en": "Lazem Madd"
+          },
+          "description": {
+            "ar": "",
+            "en": ""
+          },
+          "rule_type": 2,
+          "correctness": "count",
+          "ph_pivot": [
+            18,
+            24
+          ],
+          "ph_deps": [
+            [
+              24,
+              25
+            ]
+          ],
+          "tag": "",
+          "uth_pivot": [
+            3,
+            4
+          ],
+          "uth_deps": [
+            [
+              3,
+              4
+            ]
+          ],
+          "golden_len": 6
+        }
+      ],
+      "inserted_tajweed_rules": [],
+      "replaced_tajweed_rules": [],
+      "missing_tajweed_rules": []
+    }
+  ]
+}

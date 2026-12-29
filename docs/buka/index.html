@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buka setoran</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#fbf9f4, #101617); --ink: light-dark(#172123, #e4e7e4); --teal: light-dark(#0e4f55, #8fd0d2); --on: light-dark(#fff, #00363b); }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; background: var(--bg); color: var(--ink); font: 18px/1.5 system-ui, sans-serif; text-align: center; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  a { display: block; margin-top: 16px; padding: 14px 24px; border-radius: 28px; color: var(--teal); }
+  a.main { background: var(--teal); color: var(--on); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ada setoran hafalan untukmu</h1>
+  <p id="note">Buka dengan aplikasi Mahdan untuk menyimak dan memberi catatan.</p>
+  <a id="app" class="main" hidden>Buka di Mahdan</a>
+  <a id="drive" hidden>Dengarkan di Google Drive</a>
+</main>
+<script>
+  // Id berkas ada di fragmen, jadi tidak pernah terkirim ke peladen halaman ini.
+  const id = (location.hash.match(/^#f=([A-Za-z0-9_-]{15,})$/) || [])[1];
+  if (id) {
+    const app = document.getElementById("app"), drive = document.getElementById("drive");
+    app.href = `intent://buka?f=${id}#Intent;scheme=mahdan;package=id.mahdan.app;end`;
+    drive.href = `https://drive.google.com/file/d/${id}/view`;
+    app.hidden = drive.hidden = false;
+  } else {
+    document.getElementById("note").textContent = "Tautannya tidak lengkap. Minta santri mengirim ulang.";
+  }
+</script>
+</body>
+</html>

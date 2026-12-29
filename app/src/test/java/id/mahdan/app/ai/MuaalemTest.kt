@@ -1,0 +1,63 @@
+package id.mahdan.app.ai
+
+import id.mahdan.app.audio.SPEECH_RATE
+import id.mahdan.app.audio.Segment
+import id.mahdan.app.domain.NoteKind
+import java.io.IOException
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.OkHttpClient
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class MuaalemTest {
+    private val server = MockWebServer()
+
+    /** Contoh jawaban dari README quran-muaalem 0.4: alif lam mim dengan mad yang kependekan. */
+    private val sample = javaClass.getResource("/muaalem-alif-lam-mim.json")!!.readText()
+
+    @Before fun start() = server.start()
+
+    @After fun stop() = server.close()
+
+    @Test
+    fun `memetakan jawaban ke dugaan bacaan`() {
+        val response = MuaalemAnalyzer.json.decodeFromString<MuaalemResponse>(sample)
+        val findings = MuaalemMapper.map(response, Segment(10_000, 14_000, true))
+        assertEquals(listOf(NoteKind.MAD, NoteKind.TAJWID, NoteKind.MAD), findings.map { it.kind })
+        assertEquals("الٓمٓ — المد اللازم: terdengar 2, seharusnya 6", findings[0].text)
+        assertTrue(findings.all { it.startMs in 10_000..14_000 && it.endMs in it.startMs..14_000 })
+        assertEquals(findings.map { it.startMs }.sorted(), findings.map { it.startMs })
+    }
+
+    private fun speech(seconds: Int) =
+        ShortArray(seconds * SPEECH_RATE) { (8_000 * sin(2 * PI * 200 * it / SPEECH_RATE)).toInt().toShort() }
+
+    private fun analyzer(path: String = "/") = MuaalemAnalyzer(server.url(path), OkHttpClient())
+
+    @Test
+    fun `ruas yang tidak dikenali dihitung, bukan dianggap benar`() = runTest {
+        server.enqueue(MockResponse.Builder().body(sample).build())
+        server.enqueue(MockResponse.Builder().code(404).body("""{"predicted_phonemes":"x","message":"-"}""").build())
+        val analysis = analyzer("/api").analyze(speech(20)) { _, _ -> }
+        assertEquals(2, analysis.totalSegments)
+        assertEquals(1, analysis.unmatchedSegments)
+        assertEquals(3, analysis.findings.size)
+        val request = server.takeRequest()
+        assertEquals("/api/correct-recitation", request.url.encodedPath)
+        assertTrue(request.headers["Content-Type"]!!.startsWith("multipart/form-data"))
+    }
+
+    @Test
+    fun `404 dari alamat keliru adalah galat`() {
+        server.enqueue(MockResponse.Builder().code(404).body("Not Found").build())
+        assertThrows(IOException::class.java) { runTest { analyzer().analyze(speech(3)) { _, _ -> } } }
+    }
+}
