@@ -33,6 +33,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -82,7 +84,8 @@ class SettingsViewModel(private val container: Container) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsState())
 
     /** AI baru menyala setelah servernya terbukti menjawab. */
-    fun enableAi(address: String) {
+    fun enableAi(address: String, apiKey: String) {
+        val key = apiKey.trim()
         val url = MuaalemAnalyzer.parseUrl(address)
         if (url == null) {
             check.value = AiCheck(error = "Alamat harus diawali https://")
@@ -91,13 +94,13 @@ class SettingsViewModel(private val container: Container) : ViewModel() {
         check.value = AiCheck(running = true)
         viewModelScope.launch {
             check.value = try {
-                MuaalemAnalyzer(url, container.http).checkHealth()
-                container.settings.enableAi(url.toString())
+                MuaalemAnalyzer(url, container.http, key).checkHealth()
+                container.settings.enableAi(url.toString(), key)
                 AiCheck()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AiCheck(error = "Server tidak menjawab: ${e.message}")
+                AiCheck(error = "Belum bisa diaktifkan: ${e.message}")
             }
         }
     }
@@ -142,7 +145,7 @@ fun SettingsScreen(
     busy: Boolean = false,
     onBack: () -> Unit = {},
     onConnectDrive: () -> Unit = {},
-    onEnableAi: (String) -> Unit = {},
+    onEnableAi: (String, String) -> Unit = { _, _ -> },
     onDisableAi: () -> Unit = {},
     onSaveMentor: (Mentor) -> Unit = {},
     onRemoveMentor: (Mentor) -> Unit = {},
@@ -195,10 +198,12 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun AiSection(state: SettingsState, onEnable: (String) -> Unit, onDisable: () -> Unit) {
+private fun AiSection(state: SettingsState, onEnable: (String, String) -> Unit, onDisable: () -> Unit) {
     var configuring by rememberSaveable { mutableStateOf(false) }
     // Tidak memakai kunci alamat: teks yang sedang diketik tidak boleh tertimpa.
     var address by rememberSaveable { mutableStateOf("") }
+    // Sengaja bukan rememberSaveable, supaya kunci tidak ikut tertulis di status layar.
+    var apiKey by remember { mutableStateOf("") }
     val enabled = state.settings.aiEnabled
     val open = !enabled && configuring
 
@@ -206,6 +211,7 @@ private fun AiSection(state: SettingsState, onEnable: (String) -> Unit, onDisabl
         Modifier.fillMaxWidth().toggleable(enabled || open, role = Role.Switch) { on ->
             if (enabled) onDisable()
             if (on && address.isEmpty()) address = state.settings.aiServerUrl
+            if (on && apiKey.isEmpty()) apiKey = state.settings.aiApiKey
             configuring = on
         },
         verticalAlignment = Alignment.CenterVertically,
@@ -229,12 +235,21 @@ private fun AiSection(state: SettingsState, onEnable: (String) -> Unit, onDisabl
             Modifier.fillMaxWidth(),
             label = { Text("Alamat server Muaalem") },
             placeholder = { Text("https://") },
-            isError = state.check.error != null,
-            supportingText = state.check.error?.let { { Text(it) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
         )
-        Button({ onEnable(address) }, enabled = address.isNotBlank() && !state.check.running) {
+        OutlinedTextField(
+            apiKey,
+            { apiKey = it },
+            Modifier.fillMaxWidth(),
+            label = { Text("Kunci API") },
+            isError = state.check.error != null,
+            supportingText = { Text(state.check.error ?: "Kosongkan bila server tidak memintanya.") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        )
+        Button({ onEnable(address, apiKey) }, enabled = address.isNotBlank() && !state.check.running) {
             Text(if (state.check.running) "Memeriksa server" else "Aktifkan")
         }
     }
