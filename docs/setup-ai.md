@@ -23,10 +23,14 @@ Lalu di aplikasi: **Pengaturan > Periksa bacaan dengan AI**, isi alamat server, 
 
 Bila alamatnya berakhir `/v1`, misalnya `https://ollama.ub.ac.id/v1`, aplikasi memakai jalur bergaya OpenAI: `GET /v1/models` untuk pemeriksaan awal dan `POST /v1/audio/transcriptions` untuk bacaan. Kunci API dikirim sebagai `Authorization: Bearer`.
 
-Di New API, admin membuat channel **Advanced Custom**:
+Muaalem sendiri tidak punya alamat `/v1/audio/transcriptions`. Tambahkan dengan menjalankan aplikasinya seperti ini, sebagai ganti `quran-muaalem-app`:
 
-- Model: `muaalem-model-v3_2` (nama ini tetap di aplikasi).
-- Base URL: alamat server Muaalem. Untuk GPUStack, `https://gpustack.ub.ac.id` dengan kunci GPUStack sebagai kunci channel.
-- Rute: `/v1/audio/transcriptions` ke `/correct-recitation`, tanpa konverter. Untuk GPUStack, tujuannya `/model/proxy/<id rute>/correct-recitation`.
+```bash
+python -c 'from quran_muaalem.app import serve as s, main; s.app.add_api_route("/v1/audio/transcriptions", s.correct_recitation, methods=["POST"]); main()'
+```
+
+Setelah itu channel biasa di New API sudah cukup: arahkan ke server Muaalem atau GPUStack, lalu tambahkan model `muaalem-model-v3_2` (nama ini tetap di aplikasi). Susunan New API, GPUStack, lalu Muaalem ini sudah diuji di ollama.ub.ac.id.
+
+Bila server Muaalem tidak bisa diubah, pakai channel **Advanced Custom** dengan rute `/v1/audio/transcriptions` ke `/correct-recitation`, tanpa konverter. Cara ini belum diuji.
 
 Lalu buat token yang hanya boleh memakai model itu. Jangan menanam token di APK atau repo.
