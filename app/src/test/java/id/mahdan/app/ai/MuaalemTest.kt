@@ -37,6 +37,39 @@ class MuaalemTest {
         assertEquals(findings.map { it.startMs }.sorted(), findings.map { it.startMs })
     }
 
+    /** Jawaban server untuk Al-Fatihah ayat 3 yang dibaca benar, dengan mad 'aridh 2 harakat. */
+    private val fatihah3 = MuaalemAnalyzer.json.decodeFromString<MuaalemResponse>(
+        javaClass.getResource("/muaalem-fatihah-3.json")!!.readText(),
+    )
+
+    private fun texts(response: MuaalemResponse) =
+        MuaalemMapper.map(response, Segment(0, 5_000, true)).map { it.text }
+
+    @Test
+    fun `ayat 3 Al-Fatihah yang dikira basmalah tidak dianggap salah`() {
+        assertEquals(4, fatihah3.errors.size)
+        assertEquals(emptyList<String>(), texts(fatihah3))
+    }
+
+    @Test
+    fun `basmalah yang kehilangan lafaz Allah tetap dicatat`() {
+        assertEquals(3, texts(fatihah3.copy(predictedPhonemes = "بِسمِ" + fatihah3.predictedPhonemes)).size)
+        assertEquals(3, texts(fatihah3.copy(start = fatihah3.start!!.copy(word = 0))).size)
+    }
+
+    @Test
+    fun `mad aridh hanya diterima pada panjang yang sah`() {
+        val madd = fatihah3.errors.last()
+        fun count(length: Double) = texts(fatihah3.copy(errors = listOf(madd.copy(predictedLen = length)))).size
+        assertEquals(listOf(1, 0, 1, 0, 1, 0), (1..6).map { count(it.toDouble()) })
+    }
+
+    @Test
+    fun `kesalahan lain di ayat 3 tetap dicatat`() {
+        val letter = fatihah3.errors[2].copy(phPos = listOf(12, 13), speechErrorType = "replace", predicted = "ه")
+        assertEquals(1, texts(fatihah3.copy(errors = fatihah3.errors + letter)).size)
+    }
+
     private fun speech(seconds: Int) =
         ShortArray(seconds * SPEECH_RATE) { (8_000 * sin(2 * PI * 200 * it / SPEECH_RATE)).toInt().toShort() }
 
