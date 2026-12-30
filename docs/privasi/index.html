@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Data apa yang dipakai aplikasi Mahdan, di mana disimpan, dan cara menghapusnya.">
+<title>Kebijakan Privasi Mahdan</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#fbf9f4, #101617); --ink: light-dark(#172123, #e4e7e4); --teal: light-dark(#0e4f55, #8fd0d2); }
+  body { margin: 0; padding: 32px 24px 64px; background: var(--bg); color: var(--ink); font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; }
+  h1 { font-size: 32px; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 8px; }
+  p, ul { margin: 0 0 16px; }
+  ul { padding-left: 24px; }
+  li { margin-bottom: 8px; }
+  a { color: var(--teal); overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kebijakan Privasi Mahdan</h1>
+  <p>Berlaku sejak 30 Desember 2026</p>
+
+  <p>Mahdan adalah aplikasi Android untuk merekam setoran hafalan Al-Qur'an dan menerima koreksi dari ustadz atau orang tua. Mahdan tidak punya server sendiri. Pengembang tidak menerima dan tidak bisa membuka rekaman, catatan, atau akun Google kamu.</p>
+
+  <h2>Data yang disimpan di HP</h2>
+  <ul>
+    <li>Rekaman suara yang kamu buat, dan rekaman orang lain yang kamu buka untuk disimak.</li>
+    <li>Keterangan setoran: surat, ayat, tanggal, durasi, status, dan catatan koreksi.</li>
+    <li>Nama dan alamat email pembimbing yang kamu tambahkan.</li>
+    <li>Nama pemilik setoran dan nama penulis catatan, seperti yang tampil di Google Drive.</li>
+    <li>Pengaturan aplikasi.</li>
+  </ul>
+  <p>Mikrofon hanya dipakai saat kamu merekam.</p>
+
+  <h2>Data Google Drive</h2>
+  <p>Menghubungkan Google Drive adalah pilihanmu. Mahdan hanya meminta izin <code>drive.file</code>, jadi hanya bisa mengakses berkas yang dibuatnya atau yang kamu pilih untuk dibuka dengannya. Berkas lain di Drive tidak terlihat oleh Mahdan.</p>
+  <p>Setelah terhubung, Mahdan memakai izin itu untuk:</p>
+  <ul>
+    <li>mengunggah semua rekaman setoranmu, termasuk yang belum dikirim, ke folder Mahdan di Drive milikmu;</li>
+    <li>memberi pembimbing yang kamu pilih izin mendengar dan berkomentar, serta meminta Google mengirim email pemberitahuan kepadanya;</li>
+    <li>mengunduh setoran yang dibagikan kepadamu;</li>
+    <li>membaca dan menulis catatan koreksi sebagai komentar pada berkas itu;</li>
+    <li>menampilkan kembali daftar setoranmu di HP baru.</li>
+  </ul>
+  <p>Data dari Google tidak dijual, tidak dipakai untuk iklan, dan tidak dipakai untuk melatih AI. Penggunaan data dari Google API oleh Mahdan mengikuti <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, termasuk ketentuan Limited Use.</p>
+
+  <h2>Siapa yang bisa mendengar rekaman</h2>
+  <p>Rekaman di Drive hanya bisa dibuka olehmu dan orang yang kamu beri akses. Tautan setoran saja tidak memberi akses, karena Google Drive tetap memeriksa akun pembukanya. Orang yang sudah mengunduh rekaman bisa tetap menyimpannya di HP mereka.</p>
+
+  <h2>Pemeriksaan bacaan dengan AI</h2>
+  <p>Fitur ini mati sejak awal. Bila kamu menyalakannya dan menekan Periksa, potongan rekaman itu dikirim ke server AI yang alamatnya kamu isi sendiri. Pengelola server itulah yang menentukan apa yang terjadi pada rekaman di sana, jadi gunakan server yang kamu percaya.</p>
+
+  <h2>Iklan dan pelacakan</h2>
+  <p>Mahdan tidak memuat iklan, analitik, atau pelacak. Situs ini dihosting di GitHub Pages, sehingga GitHub dapat mencatat alamat IP pengunjung sesuai <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">kebijakan privasinya</a>.</p>
+
+  <h2>Rekaman anak</h2>
+  <p>Mahdan bisa dipakai untuk merekam suara anak. Sebaiknya orang tua atau wali yang menghubungkan akun Google dan menentukan siapa yang boleh mendengarkan.</p>
+
+  <h2>Menghapus data dan mencabut akses</h2>
+  <ul>
+    <li><b>Satu setoran:</b> buka setorannya, lalu pilih Hapus. Untuk setoran milikmu yang sudah diunggah, centang juga pilihan memindahkannya ke sampah Google Drive.</li>
+    <li><b>Semua data di HP:</b> hapus data aplikasi lewat pengaturan Android, atau copot aplikasinya. Berkas di Drive tidak ikut terhapus.</li>
+    <li><b>Berkas di Drive:</b> hapus folder Mahdan di Google Drive, lalu kosongkan sampahnya.</li>
+    <li><b>Akses pembimbing:</b> ubah pengaturan berbagi berkasnya di Google Drive.</li>
+    <li><b>Izin Mahdan:</b> cabut di <a href="https://myaccount.google.com/connections">halaman koneksi Akun Google</a>.</li>
+  </ul>
+  <p>Data tersimpan sampai kamu menghapusnya.</p>
+
+  <h2>Perubahan dan kontak</h2>
+  <p>Bila kebijakan ini berubah, versi terbaru dan tanggal berlakunya dimuat di halaman ini. Pertanyaan bisa dikirim ke <a href="mailto:abdurrm@gmail.com">abdurrm@gmail.com</a>.</p>
+
+  <p><a href="../">Kembali ke beranda Mahdan</a></p>
+</main>
+</body>
+</html>
