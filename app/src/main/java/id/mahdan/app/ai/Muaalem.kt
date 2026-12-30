@@ -103,7 +103,16 @@ data class MuaalemResponse(
     @SerialName("reference_phonemes") val referencePhonemes: String,
     @SerialName("uthmani_text") val uthmaniText: String,
     val errors: List<MuaalemError>,
-)
+    @SerialName("predicted_phonemes") val predictedPhonemes: String = "",
+    val start: Position? = null,
+) {
+    @Serializable
+    data class Position(
+        @SerialName("sura_idx") val sura: Int,
+        @SerialName("aya_idx") val aya: Int,
+        @SerialName("uthmani_word_idx") val word: Int,
+    )
+}
 
 @Serializable
 data class MuaalemError(
@@ -136,8 +145,9 @@ object MuaalemMapper {
         val length = response.referencePhonemes.length.coerceAtLeast(1)
         fun timeAt(phoneme: Int) =
             segment.startMs + segment.durationMs * phoneme.coerceIn(0, length) / length
-        return response.errors.map { error ->
-            val rule = (error.missingRules.orEmpty() + error.refRules.orEmpty()).firstOrNull()?.name
+        val skipped = basmalahPhonemesToSkip(response)
+        return response.errors.filterNot { it.phPos.last() <= skipped || isValidAaredMadd(it) }.map { error ->
+            val rule = ruleOf(error)
             // Mesin tidak memberi stempel waktu; posisi fonem dipakai sebagai perkiraan.
             val start = (timeAt(error.phPos.first()) - LEAD_MS).coerceAtLeast(segment.startMs)
             val end = (timeAt(error.phPos.last()) + LEAD_MS).coerceAtMost(segment.endMs)
@@ -152,6 +162,25 @@ object MuaalemMapper {
             )
         }
     }
+
+    private fun ruleOf(error: MuaalemError) =
+        (error.missingRules.orEmpty() + error.refRules.orEmpty()).firstOrNull()?.name
+
+    /**
+     * Al-Fatihah ayat 3 yang dibaca terpisah dicocokkan server dengan basmalah mulai lafaz Allah, lalu
+     * lafaz itu dilaporkan hilang. Bila bacaan dimulai dengan "ar-", dugaan sebelum "ar-rahman" dibuang.
+     * Nilainya panjang fonem yang dilewati, atau -1 bila aturan ini tidak berlaku.
+     */
+    private fun basmalahPhonemesToSkip(response: MuaalemResponse): Int {
+        val start = response.start ?: return -1
+        val fromAllah = start.sura == 1 && start.aya == 1 && start.word == 1
+        if (!fromAllah || !response.predictedPhonemes.startsWith("ءَر")) return -1
+        return response.referencePhonemes.indexOf("ررَح")
+    }
+
+    /** Server hanya menerima satu panjang, padahal mad 'aridh boleh 2, 4, atau 6 harakat. */
+    private fun isValidAaredMadd(error: MuaalemError) =
+        ruleOf(error)?.en == "Aared Madd" && error.predictedLen?.toInt() in setOf(2, 4, 6)
 
     private fun kindOf(error: MuaalemError, rule: MuaalemError.Name?): NoteKind = when (error.errorType) {
         "tashkeel" -> NoteKind.HARAKAT

@@ -1,0 +1,204 @@
+{
+  "start": {
+    "sura_idx": 1,
+    "aya_idx": 1,
+    "uthmani_word_idx": 1,
+    "uthmani_char_idx": 12,
+    "phonemes_idx": 10
+  },
+  "end": {
+    "sura_idx": 1,
+    "aya_idx": 1,
+    "uthmani_word_idx": 3,
+    "uthmani_char_idx": 39,
+    "phonemes_idx": 32
+  },
+  "predicted_phonemes": "ءَررَحمَاانِررَحِۦۦم",
+  "reference_phonemes": "ءَللَااهِررَحمَاانِررَحِۦۦۦۦم",
+  "uthmani_text": "ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+  "errors": [
+    {
+      "uthmani_pos": [
+        2,
+        5
+      ],
+      "ph_pos": [
+        2,
+        5
+      ],
+      "error_type": "tajweed",
+      "speech_error_type": "delete",
+      "expected_ph": "للَ",
+      "preditected_ph": "",
+      "expected_len": -1,
+      "predicted_len": -1,
+      "expected_tashkeel": null,
+      "predicted_tashkeel": null,
+      "ref_tajweed_rules": [
+        {
+          "name": {
+            "ar": "إدغام كامل",
+            "en": "Full Merging"
+          },
+          "description": {
+            "ar": "",
+            "en": ""
+          },
+          "rule_type": 23,
+          "correctness": "count",
+          "ph_pivot": [
+            2,
+            4
+          ],
+          "ph_deps": [
+            [
+              2,
+              2
+            ]
+          ],
+          "tag": "",
+          "uth_pivot": [
+            2,
+            4
+          ],
+          "uth_deps": [
+            [
+              1,
+              2
+            ]
+          ],
+          "golden_len": 2
+        }
+      ],
+      "inserted_tajweed_rules": [],
+      "replaced_tajweed_rules": [],
+      "missing_tajweed_rules": []
+    },
+    {
+      "uthmani_pos": [
+        4,
+        5
+      ],
+      "ph_pos": [
+        5,
+        7
+      ],
+      "error_type": "tajweed",
+      "speech_error_type": "delete",
+      "expected_ph": "اا",
+      "preditected_ph": "",
+      "expected_len": -1,
+      "predicted_len": -1,
+      "expected_tashkeel": null,
+      "predicted_tashkeel": null,
+      "ref_tajweed_rules": [
+        {
+          "name": {
+            "ar": "المد الطبيعي",
+            "en": "Normal Madd"
+          },
+          "description": {
+            "ar": "",
+            "en": ""
+          },
+          "rule_type": 1,
+          "correctness": "count",
+          "ph_pivot": [
+            5,
+            7
+          ],
+          "ph_deps": [],
+          "tag": "",
+          "uth_pivot": [
+            4,
+            5
+          ],
+          "uth_deps": [],
+          "golden_len": 2
+        }
+      ],
+      "inserted_tajweed_rules": [],
+      "replaced_tajweed_rules": [],
+      "missing_tajweed_rules": []
+    },
+    {
+      "uthmani_pos": [
+        5,
+        7
+      ],
+      "ph_pos": [
+        7,
+        9
+      ],
+      "error_type": "normal",
+      "speech_error_type": "delete",
+      "expected_ph": "هِ",
+      "preditected_ph": "",
+      "expected_len": -1,
+      "predicted_len": -1,
+      "expected_tashkeel": null,
+      "predicted_tashkeel": null,
+      "ref_tajweed_rules": [],
+      "inserted_tajweed_rules": [],
+      "replaced_tajweed_rules": [],
+      "missing_tajweed_rules": []
+    },
+    {
+      "uthmani_pos": [
+        29,
+        30
+      ],
+      "ph_pos": [
+        24,
+        28
+      ],
+      "error_type": "tajweed",
+      "speech_error_type": "replace",
+      "expected_ph": "ۦۦۦۦ",
+      "preditected_ph": "ۦۦ",
+      "expected_len": 4,
+      "predicted_len": 2,
+      "expected_tashkeel": null,
+      "predicted_tashkeel": null,
+      "ref_tajweed_rules": [
+        {
+          "name": {
+            "ar": "المد العارض للسكون",
+            "en": "Aared Madd"
+          },
+          "description": {
+            "ar": "",
+            "en": ""
+          },
+          "rule_type": 8,
+          "correctness": "count",
+          "ph_pivot": [
+            24,
+            28
+          ],
+          "ph_deps": [
+            [
+              28,
+              29
+            ]
+          ],
+          "tag": "",
+          "uth_pivot": [
+            29,
+            30
+          ],
+          "uth_deps": [
+            [
+              30,
+              31
+            ]
+          ],
+          "golden_len": 4
+        }
+      ],
+      "inserted_tajweed_rules": [],
+      "replaced_tajweed_rules": [],
+      "missing_tajweed_rules": []
+    }
+  ]
+}
