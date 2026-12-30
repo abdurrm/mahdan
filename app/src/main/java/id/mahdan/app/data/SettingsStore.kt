@@ -15,18 +15,21 @@ data class Settings(
     /** Mati secara bawaan. Selama mati, tidak ada suara yang dikirim ke server AI. */
     val aiEnabled: Boolean = false,
     val aiServerUrl: String = "",
+    val aiApiKey: String = "",
 )
 
 class SettingsStore(private val context: Context) {
     private val driveConnected = booleanPreferencesKey("drive_connected")
     private val aiEnabled = booleanPreferencesKey("ai_enabled")
     private val aiServerUrl = stringPreferencesKey("ai_server_url")
+    private val aiApiKey = stringPreferencesKey("ai_api_key")
 
     val settings: Flow<Settings> = context.dataStore.data.map {
         Settings(
             driveConnected = it[driveConnected] ?: false,
             aiEnabled = it[aiEnabled] ?: false,
             aiServerUrl = it[aiServerUrl].orEmpty(),
+            aiApiKey = it[aiApiKey].orEmpty(),
         )
     }
 
@@ -34,9 +37,10 @@ class SettingsStore(private val context: Context) {
         context.dataStore.edit { it[driveConnected] = value }
     }
 
-    suspend fun enableAi(url: String) {
+    suspend fun enableAi(url: String, apiKey: String) {
         context.dataStore.edit {
             it[aiServerUrl] = url
+            it[aiApiKey] = apiKey
             it[aiEnabled] = true
         }
     }

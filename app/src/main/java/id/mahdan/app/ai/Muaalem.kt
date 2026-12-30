@@ -23,13 +23,18 @@ import okhttp3.RequestBody.Companion.toRequestBody
 /**
  * Klien untuk `quran-muaalem-app` (github.com/obadx/quran-muaalem, versi 0.4 ke atas).
  * Hanya riwayat Hafs yang didukung mesin ini.
+ *
+ * Alamat yang berakhir dengan `/v1` dianggap gerbang bergaya OpenAI, misalnya New API. Gerbang itu
+ * meneruskan `/v1/audio/transcriptions` ke `/correct-recitation` (docs/setup-ai.md).
  */
 class MuaalemAnalyzer(
     private val baseUrl: HttpUrl,
     client: OkHttpClient,
+    private val apiKey: String = "",
     private val splitter: PauseSplitter = PauseSplitter(),
 ) : RecitationAnalyzer {
     private val http = client.newBuilder().readTimeout(100, TimeUnit.SECONDS).build()
+    private val viaGateway = baseUrl.pathSegments.lastOrNull { it.isNotEmpty() } == "v1"
 
     override suspend fun analyze(
         samples: ShortArray,
@@ -51,27 +56,42 @@ class MuaalemAnalyzer(
         val body = MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart("file", "ruas.wav", wav.toRequestBody("audio/wav".toMediaType()))
             .addFormDataPart("rewaya", "hafs")
+            .apply { if (viaGateway) addFormDataPart("model", GATEWAY_MODEL) }
             .build()
-        val url = baseUrl.newBuilder().addPathSegment("correct-recitation").build()
-        http.newCall(Request.Builder().url(url).post(body).build()).execute().use { response ->
+        val path = if (viaGateway) "audio/transcriptions" else "correct-recitation"
+        http.newCall(request(path).post(body).build()).execute().use { response ->
             val text = response.body.string()
             when {
                 response.isSuccessful -> json.decodeFromString<MuaalemResponse>(text)
                 // 404 juga muncul bila alamatnya keliru; peladen Muaalem selalu menyertakan fonemnya.
-                response.code == 404 && "predicted_phonemes" in text -> null
-                else -> throw IOException("Server AI menjawab HTTP ${response.code}")
+                // Gerbang membuang fonem itu dan hanya meneruskan pesannya.
+                response.code == 404 && ("predicted_phonemes" in text || viaGateway && NO_MATCH in text) -> null
+                else -> throw failure(response.code)
             }
         }
     }
 
     suspend fun checkHealth() = withContext(Dispatchers.IO) {
-        val url = baseUrl.newBuilder().addPathSegment("health").build()
-        http.newCall(Request.Builder().url(url).build()).execute().use {
-            if (!it.isSuccessful) throw IOException("Server AI menjawab HTTP ${it.code}")
+        http.newCall(request(if (viaGateway) "models" else "health").build()).execute().use {
+            if (!it.isSuccessful) throw failure(it.code)
+            if (viaGateway && "\"$GATEWAY_MODEL\"" !in it.body.string()) {
+                throw IOException("kunci ini tidak punya akses ke model $GATEWAY_MODEL")
+            }
         }
     }
 
+    private fun request(path: String) = Request.Builder()
+        .url(baseUrl.newBuilder().addPathSegments(path).build())
+        .apply { if (apiKey.isNotEmpty()) header("Authorization", "Bearer $apiKey") }
+
+    private fun failure(code: Int) = IOException(
+        if (code == 401 || code == 403) "Kunci API ditolak server AI (HTTP $code)" else "Server AI menjawab HTTP $code",
+    )
+
     companion object {
+        const val GATEWAY_MODEL = "muaalem-model-v3_2"
+        private const val NO_MATCH = "No results found"
+
         internal val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
         fun parseUrl(text: String): HttpUrl? = text.trim().trimEnd('/').toHttpUrlOrNull()

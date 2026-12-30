@@ -40,7 +40,8 @@ class MuaalemTest {
     private fun speech(seconds: Int) =
         ShortArray(seconds * SPEECH_RATE) { (8_000 * sin(2 * PI * 200 * it / SPEECH_RATE)).toInt().toShort() }
 
-    private fun analyzer(path: String = "/") = MuaalemAnalyzer(server.url(path), OkHttpClient())
+    private fun analyzer(path: String = "/", key: String = "") =
+        MuaalemAnalyzer(server.url(path), OkHttpClient(), key)
 
     @Test
     fun `ruas yang tidak dikenali dihitung, bukan dianggap benar`() = runTest {
@@ -52,7 +53,38 @@ class MuaalemTest {
         assertEquals(3, analysis.findings.size)
         val request = server.takeRequest()
         assertEquals("/api/correct-recitation", request.url.encodedPath)
+        assertEquals(null, request.headers["Authorization"])
         assertTrue(request.headers["Content-Type"]!!.startsWith("multipart/form-data"))
+    }
+
+    @Test
+    fun `lewat gerbang memakai jalur transkripsi dan kunci`() = runTest {
+        server.enqueue(MockResponse.Builder().body(sample).build())
+        server.enqueue(
+            MockResponse.Builder().code(404)
+                .body("""{"error":{"message":"No results found. Try increasing error_ratio."}}""").build(),
+        )
+        val analysis = analyzer("/v1", "sk-uji").analyze(speech(20)) { _, _ -> }
+        assertEquals(1, analysis.unmatchedSegments)
+        assertEquals(3, analysis.findings.size)
+        val request = server.takeRequest()
+        assertEquals("/v1/audio/transcriptions", request.url.encodedPath)
+        assertEquals("Bearer sk-uji", request.headers["Authorization"])
+        assertTrue(MuaalemAnalyzer.GATEWAY_MODEL in request.body!!.utf8())
+    }
+
+    @Test
+    fun `gerbang diperiksa lewat daftar model`() = runTest {
+        server.enqueue(MockResponse.Builder().body("""{"data":[{"id":"muaalem-model-v3_2"}]}""").build())
+        analyzer("/v1", "sk-uji").checkHealth()
+        assertEquals("/v1/models", server.takeRequest().url.encodedPath)
+    }
+
+    @Test
+    fun `kunci tanpa akses model dan kunci keliru adalah galat`() {
+        server.enqueue(MockResponse.Builder().body("""{"data":[{"id":"model-lain"}]}""").build())
+        server.enqueue(MockResponse.Builder().code(401).build())
+        repeat(2) { assertThrows(IOException::class.java) { runTest { analyzer("/v1", "x").checkHealth() } } }
     }
 
     @Test

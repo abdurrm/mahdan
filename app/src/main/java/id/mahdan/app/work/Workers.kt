@@ -103,7 +103,8 @@ class AnalyzeWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         try {
             mark(AiState.RUNNING, "Menyiapkan rekaman")
             val file = container.sync.ensureAudio(id)
-            val analysis = MuaalemAnalyzer(url, container.http).analyze(AudioDecoder.decode(file)) { done, total ->
+            val analyzer = MuaalemAnalyzer(url, container.http, settings.aiApiKey)
+            val analysis = analyzer.analyze(AudioDecoder.decode(file)) { done, total ->
                 mark(AiState.RUNNING, "Memeriksa ruas ${done + 1} dari $total")
             }
             val now = System.currentTimeMillis()
